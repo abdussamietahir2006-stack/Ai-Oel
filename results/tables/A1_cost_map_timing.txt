@@ -1,0 +1,7 @@
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A1 - cost-map construction, identical outputs (assert passed)
+Grid            Size  Vectorised (ms)  Python loop (ms)  Speed-up
+-----------------------------------------------------------------
+our grid       39x39           0.0084             1.008      119x
+tiled 10x10  390x390           0.6945           101.149      146x
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)

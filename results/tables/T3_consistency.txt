@@ -1,0 +1,7 @@
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE T3a - consistency with the third twist (every load level)
+Heuristic (twist ON)       Edges checked  Worst h(n)-c-h(n')     Verdict
+------------------------------------------------------------------------
+h_ours (no capacity part)      5,105,538                +0.0  CONSISTENT
+h_ours + capacity part         5,105,538                +0.0  CONSISTENT
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)

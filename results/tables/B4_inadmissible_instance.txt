@@ -1,0 +1,12 @@
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B4a - our instance (optimal cost 570)
+Search                       Cost  Gap   Gap %  Expanded  Fewer nodes  Max stored  Time (s)
+-------------------------------------------------------------------------------------------
+A* h_ours (w=1, admissible)   570   +0   +0.0%    14,631         1.0x      25,240      0.74
+Weighted A* w=1.5             574   +4   +0.7%     7,712         1.9x       9,807      0.25
+Weighted A* w=2               574   +4   +0.7%    10,488         1.4x      11,324      0.33
+Weighted A* w=3               574   +4   +0.7%    14,546         1.0x      13,647      0.43
+Weighted A* w=5               574   +4   +0.7%    18,800         0.8x      15,932      0.55
+A* h_sum (inadmissible)       636  +66  +11.6%    34,973         0.4x      35,597      1.21
+Greedy h_ours                 590  +20   +3.5%     3,033         4.8x       5,413      0.07
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)

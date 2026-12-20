@@ -1,0 +1,318 @@
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+run_all.py (full run) - started 2026-12-21 00:38:33
+
+====================================================================================================
+PART A1 - instance loading and vectorised cost map
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Instance c7ecfe06: 39x39 grid, obstacle density 0.229 (365 blocked cells)
+Terrain costs: {'road': 4, 'grass': 5, 'mud': 8, 'ford': 9}   cell counts: {'road': 440, 'grass': 373, 'mud': 224, 'ford': 119}
+Depot/start: (38, 23)   stops: [(8, 14), (19, 32), (13, 13), (6, 17), (22, 29), (3, 6)]
+Assigned twists: ['fuel_limit_with_charging_stations', 'teleport_tunnels']
+(Semester project settings: adversary=chaser, slip=0.14, adversary depth=6)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A1 - cost-map construction, identical outputs (assert passed)
+Grid            Size  Vectorised (ms)  Python loop (ms)  Speed-up
+-----------------------------------------------------------------
+our grid       39x39           0.0084             1.008      119x
+tiled 10x10  390x390           0.6945           101.149      146x
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART A2 - twist placement and solvability
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Fuel capacity 50 actions; refuel on entering a station or the depot
+Charging stations: [(17, 20), (36, 1), (28, 16), (35, 11)]
+Tunnel pairs (teleport cost 6): [[(14, 5), (36, 38)], [(25, 9), (34, 28)], [(15, 2), (38, 13)]]
+Refuel points reachable from the depot: 5 of 5
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A2 - fuel solvability check per stop
+Stop      Best refuel-stop-refuel trip (actions)  Fits in tank
+--------------------------------------------------------------
+(8, 14)                                       50           yes
+(19, 32)                                      40           yes
+(13, 13)                                      26           yes
+(6, 17)                                       28           yes
+(22, 29)                                      32           yes
+(3, 6)                                        44           yes
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Shortest delivery tour ignoring fuel: 100 actions vs tank 50 -> refuelling is MANDATORY
+SOLVABLE
+Saved twists_c7ecfe06.json
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+saved C:\Users\abdus\OneDrive\Documents\Lab Work\Lab OEL Ai\OEL_Delivery_Agent\results\figures\city_map.png
+
+====================================================================================================
+PART A2/A3 - PEAS, environment classification and agent type
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A2 - PEAS description
+PEAS                                                                                                                                                                                                               Description
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Performance                                                                  Deliver all 6 parcels at minimum total path cost (terrain + teleport costs); never run out of fuel; plan quickly with few nodes and little memory
+Environment  Instance c7ecfe06: 39x39 grid of road/grass/mud/ford/blocked cells (costs {'road': 4, 'grass': 5, 'mud': 8, 'ford': 9}), depot (38, 23), 6 stops, 4 charging stations (twist 1), 3 tunnel pairs (twist 2, cost 6)
+Actuators                                                                                                    Move N/S/W/E; TELEPORT on a tunnel end; drop parcel on entering a stop; refuel on entering a station or the depot
+Sensors                                                                                                                GPS position; fuel gauge (0-50); city map with terrain, stations and tunnels; list of delivered parcels
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A3 - task-environment classification
+Property            Our task                                                                                                         Justification
+--------------------------------------------------------------------------------------------------------------------------------------------------
+Observable             Fully  The map, the agent's position, its fuel and the delivered set are all known (no fog twist), so the state is visible.
+Deterministic  Deterministic         Each action has one outcome: no slip and no wind in the OEL task (slip is only used in the semester project).
+Episodic          Sequential                    Fuel spent now limits later moves, and the delivery order decides the cost of everything after it.
+Static                Static                                          Nothing changes while the agent plans: no traffic, no rival in the OEL task.
+Discrete            Discrete                                                       Finite cells, integer fuel levels, five actions, integer costs.
+Agents                Single                                           Only our vehicle acts. The rival 'chaser' is for the semester project only.
+Known                  Known                                           The cost and twist rules are given, so the agent can predict every outcome.
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A4 - which agent type fits
+Agent type                     Fits?                                                                                                                                              Reason
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Simple reflex                     No  Acts on the current percept only; it cannot remember which detour it tried, so it loops at walls (see reflex_agent.py) and cannot plan refuelling.
+Model-based reflex        Not enough                                 Tracks state (position, fuel, delivered set) but still uses fixed rules, with no look-ahead for the cheapest order.
+Goal-based                Yes (core)                                                        Searches for an action sequence that reaches the goal 'all delivered' while respecting fuel.
+Utility-based       Yes (our choice)                            Among all goal plans it prefers the one with least cost (UCS/A*): utility = - path cost, with fuel as a hard constraint.
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Third twist (proposal): carrying capacity K=3; adds 'load' to the state and keeps the environment fully observable, deterministic, static and single-agent.
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART A4 - a simple reflex agent on our city
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Outcome: stuck in an endless loop after 9 steps; delivered 0/6; cost so far 56
+Loop cells: [(37, 29), (38, 29)]
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A4b - simple reflex agent
+Agent                           Outcome  Steps  Delivered  Cost
+---------------------------------------------------------------
+Simple reflex  stuck in an endless loop      9        0/6    56
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART B2 - search formulation
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Initial state (38, 23, 0, 50)  (row, col, delivered_mask, fuel)
+Goal: delivered_mask == 63 (binary 111111)
+State-space bound: 1156 x 64 x 51 = 3,773,184 states
+Successors of the initial state:
+  N         -> (37, 23, 0, 49)  cost 4
+  W         -> (38, 22, 0, 49)  cost 5
+  E         -> (38, 24, 0, 49)  cost 9
+Teleport rule: on tunnel end (14, 5) with fuel 20 -> [('TELEPORT', (36, 38, 0, 19), 6.0)]
+Empty tank rule: successors with fuel 0 -> []
+Third twist (K=3): initial state (38, 23, 0, 50, 3), bound 1156 x 64 x 51 x 4 = 15,092,736 states
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART B3 - our heuristic: consistency, admissibility and comparison with baselines
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B3a - exhaustive consistency test on our instance
+Heuristic                                Edges checked  Worst h(n)-c-h(n')         Verdict                  Worst edge (pos, mask)  Test time (s)
+-------------------------------------------------------------------------------------------------------------------------------------------------
+h_ours (fuel + tunnels + MST)                1,277,299                +0.0      CONSISTENT                                                    2.6
+h_ours without fuel part                       221,320                +0.0      CONSISTENT                                                    0.4
+h_ours without MST part                      1,277,299                +0.0      CONSISTENT                                                    2.5
+h_ours without tunnel awareness              1,277,299              +243.0  NOT consistent  (36, 38, 31) --TELEPORT--> (14, 5, 31)            2.6
+baseline h_manhattan (tunnel-safe)             221,824                +0.0      CONSISTENT                                                    0.4
+baseline h_farthest (tunnel-safe)              221,824                +0.0      CONSISTENT                                                    0.5
+textbook c_min x Manhattan (no tunnels)        221,824              +206.0  NOT consistent  (36, 38, 31) --TELEPORT--> (14, 5, 31)            0.9
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Pre-processing (all heuristics, 64 masks): 5.86 s, 22.2 MB - done once, before any search, so it is not counted in the search memory below
+Algorithm                       Cost Actions    Expanded  Max stored  Time (s)    Peak KB
+UCS                              570     118     673,822     714,503    65.856    163,145  
+A* h_ours                        570     118      14,631      25,240     0.882      5,505  
+A* h_manhattan                   570     118     472,626     522,910    50.718    136,328  
+A* h_farthest                    570     118     307,008     351,154    21.686     84,224  
+All plans replayed from the start state: goal reached, costs confirmed.
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B3b - our heuristic vs baselines on our instance (UCS = h 0)
+Search          h(start)  Cost  Actions  Expanded  Max stored  Time (s)  Peak MB      b*  max h-h*  Admissible
+--------------------------------------------------------------------------------------------------------------
+UCS                    0   570      118   673,822     714,503     65.86    159.3  1.0977        +0         yes
+A* h_ours            476   570      118    14,631      25,240      0.88      5.4  1.0584        +0         yes
+A* h_manhattan        88   570      118   472,626     522,910     50.72    133.1  1.0941        +0         yes
+A* h_farthest        142   570      118   307,008     351,154     21.69     82.2  1.0897        +0         yes
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART B4 - inadmissible heuristics: faster, but worse plans
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B4a - our instance (optimal cost 570)
+Search                       Cost  Gap   Gap %  Expanded  Fewer nodes  Max stored  Time (s)
+-------------------------------------------------------------------------------------------
+A* h_ours (w=1, admissible)   570   +0   +0.0%    14,631         1.0x      25,240      0.74
+Weighted A* w=1.5             574   +4   +0.7%     7,712         1.9x       9,807      0.25
+Weighted A* w=2               574   +4   +0.7%    10,488         1.4x      11,324      0.33
+Weighted A* w=3               574   +4   +0.7%    14,546         1.0x      13,647      0.43
+Weighted A* w=5               574   +4   +0.7%    18,800         0.8x      15,932      0.55
+A* h_sum (inadmissible)       636  +66  +11.6%    34,973         0.4x      35,597      1.21
+Greedy h_ours                 590  +20   +3.5%     3,033         4.8x       5,413      0.07
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B4b - 20 random scenarios
+Search                       Worse plans  Mean gap  Max gap  Mean node saving
+-----------------------------------------------------------------------------
+A* h_ours (w=1, admissible)         0/20     0.00%    0.00%              1.0x
+Weighted A* w=1.5                   8/20     0.97%    5.85%              1.5x
+Weighted A* w=2                    13/20     2.38%    9.24%              1.8x
+Weighted A* w=3                    13/20     3.63%   16.06%              1.6x
+Weighted A* w=5                    13/20     6.48%   32.32%              1.7x
+A* h_sum (inadmissible)            15/20     9.42%   53.77%              0.6x
+Greedy h_ours                      20/20    22.78%   70.53%              3.0x
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART B5 - IDS vs A* under a memory limit
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B5a - full task (all parcels) under a memory limit
+Memory limit (nodes)                 A* h_ours             A* h_manhattan                        UCS
+----------------------------------------------------------------------------------------------------
+10,000                           OUT OF MEMORY              OUT OF MEMORY              OUT OF MEMORY
+25,000                           OUT OF MEMORY              OUT OF MEMORY              OUT OF MEMORY
+50,000                cost 570 (stored 25,240)              OUT OF MEMORY              OUT OF MEMORY
+100,000               cost 570 (stored 25,240)              OUT OF MEMORY              OUT OF MEMORY
+250,000               cost 570 (stored 25,240)              OUT OF MEMORY              OUT OF MEMORY
+500,000               cost 570 (stored 25,240)              OUT OF MEMORY              OUT OF MEMORY
+1,000,000             cost 570 (stored 25,240)  cost 570 (stored 522,910)  cost 570 (stored 714,503)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+IDS on the full task: found=False; held at most 64 nodes; stopped: node limit while searching depth 13; 2,000,001 expansions in 34.9s
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE B5b - one parcel left (stop 2), start k actions away
+k      Start     Search  Found  Cost   Expanded  Max stored  Peak KB  Time (s)  Solves within 60 nodes
+------------------------------------------------------------------------------------------------------
+2   (11, 13)        IDS    yes     9          4           9      1.7     0.001                     yes
+2   (11, 13)  A* h_ours    yes     9          2          14      1.5     0.000                     yes
+2   (11, 13)        UCS    yes     9          5          21      1.9     0.000                     yes
+4   (10, 14)        IDS    yes    18         17          15      1.3     0.001                     yes
+4   (10, 14)  A* h_ours    yes    18          4          20      1.8     0.000                     yes
+4   (10, 14)        UCS    yes    18         17          41      3.3     0.001                     yes
+6   (10, 10)        IDS    yes    35        422          27      6.1     0.022                     yes
+6   (10, 10)  A* h_ours    yes    28          6          36      3.3     0.001                     yes
+6   (10, 10)        UCS    yes    28         64         130     24.0     0.004                      no
+8    (8, 10)        IDS    yes    43      4,935          36      3.1     0.176                     yes
+8    (8, 10)  A* h_ours    yes    36          8          46      3.1     0.001                     yes
+8    (8, 10)        UCS    yes    36        127         231     40.8     0.009                      no
+10   (6, 10)        IDS    yes    55     34,500          46      3.3     1.194                     yes
+10   (6, 10)  A* h_ours    yes    48         10          58      3.1     0.001                     yes
+10   (6, 10)        UCS    yes    48        289         475     86.1     0.023                      no
+12    (5, 9)        IDS    yes    62    269,162          55      3.4     7.988                     yes
+12    (5, 9)  A* h_ours    yes    53         12          68      3.1     0.001                      no
+12    (5, 9)        UCS    yes    53        360         556     63.5     0.024                      no
+14    (3, 9)        IDS     no     -  2,000,001          66      3.5    48.142                      no
+14    (3, 9)  A* h_ours    yes    66         14          78      6.0     0.001                      no
+14    (3, 9)        UCS    yes    66        565         793     91.1     0.040                      no
+16   (1, 11)        IDS     no     -  2,000,001          66      3.5    54.242                      no
+16   (1, 11)  A* h_ours    yes    86         16          92      6.2     0.001                      no
+16   (1, 11)        UCS    yes    86        889       1,195    161.8     0.068                      no
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+PART C - all algorithms on our instance and 20 random scenarios, ablation study
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE C1 - every algorithm on our instance c7ecfe06
+Algorithm       Solved  Cost  Gap %  Expanded  Runtime (ms)  Peak KB                                          Note
+------------------------------------------------------------------------------------------------------------------
+BFS                yes   604   +6.0   716,845        22,918  165,101                                              
+UCS                yes   570   +0.0   673,822        65,856  163,145                                              
+DLS(L=118)          no     -      -   100,001           823       21                           stopped: node limit
+IDS                 no     -      -   100,001         1,085        3  stopped: node limit while searching depth 11
+Greedy h_ours      yes   590   +3.5     3,033            74      608                                              
+A* h_manhattan     yes   570   +0.0   472,626        50,718  136,328                                              
+A* h_farthest      yes   570   +0.0   307,008        21,686   84,224                                              
+A* h_ours          yes   570   +0.0    14,631           882    5,505                                              
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+  running 20 scenarios on 6 worker processes ...
+  scenario  0 (512fe2a4, 22x22, 4 stops, fuel 36): optimal 106; A* h_ours 24 vs UCS 8,352 nodes
+  scenario  1 (2430fdf5, 21x21, 5 stops, fuel 36): optimal 200; A* h_ours 4,638 vs UCS 125,193 nodes
+  scenario  2 (3e45a492, 24x24, 5 stops, fuel 29): optimal 184; A* h_ours 5,748 vs UCS 79,931 nodes
+  scenario  3 (a471f9aa, 23x23, 3 stops, fuel 29): optimal 157; A* h_ours 473 vs UCS 17,710 nodes
+  scenario  4 (cc4851c1, 20x20, 3 stops, fuel 24): optimal 55; A* h_ours 34 vs UCS 14,012 nodes
+  scenario  5 (27c509d1, 22x22, 5 stops, fuel 32): optimal 155; A* h_ours 5,026 vs UCS 106,750 nodes
+  scenario  6 (d8e9792b, 23x23, 4 stops, fuel 34): optimal 141; A* h_ours 902 vs UCS 62,449 nodes
+  scenario  7 (cbc7e785, 25x25, 3 stops, fuel 72): optimal 144; A* h_ours 48 vs UCS 23,311 nodes
+  scenario  8 (a4505f2b, 23x23, 5 stops, fuel 34): optimal 205; A* h_ours 17,667 vs UCS 151,088 nodes
+  scenario  9 (50e416d4, 20x20, 3 stops, fuel 36): optimal 191; A* h_ours 3,131 vs UCS 24,716 nodes
+  scenario 10 (6ef02eb0, 25x25, 3 stops, fuel 44): optimal 109; A* h_ours 1,471 vs UCS 36,302 nodes
+  scenario 11 (7e5e7cd7, 26x26, 3 stops, fuel 23): optimal 29; A* h_ours 37 vs UCS 1,636 nodes
+  scenario 12 (d181c6fa, 22x22, 5 stops, fuel 41): optimal 312; A* h_ours 2,459 vs UCS 179,389 nodes
+  scenario 13 (27d24023, 22x22, 3 stops, fuel 53): optimal 159; A* h_ours 49 vs UCS 38,007 nodes
+  scenario 14 (d4200096, 26x26, 4 stops, fuel 39): optimal 207; A* h_ours 6,770 vs UCS 102,816 nodes
+  scenario 15 (1bb5bc35, 21x21, 5 stops, fuel 39): optimal 370; A* h_ours 1,600 vs UCS 197,336 nodes
+  scenario 16 (81434588, 22x22, 3 stops, fuel 27): optimal 193; A* h_ours 989 vs UCS 15,136 nodes
+  scenario 17 (7be7729a, 25x25, 5 stops, fuel 51): optimal 210; A* h_ours 61,679 vs UCS 367,608 nodes
+  scenario 18 (e2a7c371, 20x20, 4 stops, fuel 41): optimal 198; A* h_ours 1,464 vs UCS 61,512 nodes
+  scenario 19 (f8c9ebcf, 20x20, 3 stops, fuel 28): optimal 117; A* h_ours 215 vs UCS 13,807 nodes
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE C2 - 20 random scenarios, mean ± 95% CI (DLS/IDS budget 100,000 expansions)
+Algorithm       Solved     Path cost  Gap to optimum %   Nodes expanded       Runtime (ms)     Peak memory (KB)
+---------------------------------------------------------------------------------------------------------------
+BFS              20/20  195.3 ± 39.1      14.39 ± 3.68  69,694 ± 36,179  2,181.1 ± 1,194.8   14,315.2 ± 7,415.8
+UCS              20/20  172.1 ± 36.1       0.00 ± 0.00  81,353 ± 42,046  7,389.2 ± 5,126.6  22,797.7 ± 12,695.0
+DLS               0/20           n/a               n/a      100,001 ± 0    2,259.9 ± 594.6           15.0 ± 2.6
+IDS               0/20           n/a               n/a      100,001 ± 0    2,007.6 ± 349.8            3.5 ± 0.0
+Greedy h_ours    20/20  214.0 ± 48.6      22.78 ± 8.00      1,097 ± 654        47.9 ± 44.6        191.3 ± 146.8
+A* h_manhattan   20/20  172.1 ± 36.1       0.00 ± 0.00  66,706 ± 37,277  7,294.2 ± 5,118.3   18,152.1 ± 9,514.7
+A* h_farthest    20/20  172.1 ± 36.1       0.00 ± 0.00  56,165 ± 33,893  6,254.7 ± 4,444.2   16,119.8 ± 8,954.7
+A* h_ours        20/20  172.1 ± 36.1       0.00 ± 0.00    5,721 ± 6,453      448.6 ± 404.0    2,070.2 ± 2,229.8
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE C3 - ablation: our heuristic with one part removed
+Algorithm           Solved     Path cost  Gap to optimum %   Nodes expanded       Runtime (ms)    Peak memory (KB)  Worse plans  Instance cost  Instance expanded
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+A* h_ours            20/20  172.1 ± 36.1       0.00 ± 0.00    5,721 ± 6,453      448.6 ± 404.0   2,070.2 ± 2,229.8         0/20            570             14,631
+- MST part           20/20  172.1 ± 36.1       0.00 ± 0.00  48,281 ± 28,353  5,998.3 ± 3,760.5  15,035.2 ± 8,537.6         0/20            570            321,590
+- fuel part          20/20  172.1 ± 36.1       0.00 ± 0.00   8,536 ± 10,069  1,194.6 ± 1,572.1   2,803.9 ± 3,243.2         0/20            570             18,717
+- tunnel awareness   20/20  174.4 ± 36.8       1.10 ± 1.64    4,950 ± 6,354    736.5 ± 1,048.6   1,735.3 ± 2,150.5         3/20            570             13,078
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Wilcoxon signed-rank (A* h_ours < A* h_farthest, nodes expanded): p = 9.54e-07; fewer nodes in 20/20 scenarios
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+
+====================================================================================================
+THIRD TWIST - carrying capacity K = 3
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+====================================================================================================
+State space with the twist: 1156 x 64 x 51 x 4 = 15,092,736
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE T3a - consistency with the third twist (every load level)
+Heuristic (twist ON)       Edges checked  Worst h(n)-c-h(n')     Verdict
+------------------------------------------------------------------------
+h_ours (no capacity part)      5,105,538                +0.0  CONSISTENT
+h_ours + capacity part         5,105,538                +0.0  CONSISTENT
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+  OFF UCS                        cost 570, 673,822 expanded, 20.6s
+  OFF A* h_ours                  cost 570, 14,631 expanded, 0.6s
+  ON  UCS                        cost 802, 2,933,020 expanded, 94.8s
+  ON  A* h_ours (no cap part)    cost 802, 291,438 expanded, 12.8s
+  ON  A* h_ours + cap part       cost 802, 224,934 expanded, 10.1s
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE T3b - third twist OFF vs ON (K=3)
+Twist                   Search  Cost  Actions   Expanded  Max stored  Time (s)  Depot returns
+---------------------------------------------------------------------------------------------
+OFF                        UCS   570      118    673,822     714,503     20.65              0
+OFF                  A* h_ours   570      118     14,631      25,240      0.56              0
+ON                         UCS   802      160  2,933,020   3,059,098     94.77              1
+ON     A* h_ours (no cap part)   802      160    291,438     375,359     12.78              1
+ON        A* h_ours + cap part   802      160    224,934     287,247     10.05              1
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Admissibility along the optimal twist-ON plan: max h - h* = +0.0 (with cap part), +0.0 (without)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)

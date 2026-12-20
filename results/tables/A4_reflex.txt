@@ -1,0 +1,6 @@
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
+TABLE A4b - simple reflex agent
+Agent                           Outcome  Steps  Delivered  Cost
+---------------------------------------------------------------
+Simple reflex  stuck in an endless loop      9        0/6    56
+Raja Muhammad Abdussamie Tahir (502890) | Arsal Zaheer (534669) | M Usman (502542) | Naveera Farhan (502364)
